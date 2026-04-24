@@ -1,0 +1,38 @@
+# Sobe backend (.NET) e frontend (nginx servindo o build do Vite).
+# SQLite vive dentro do container, persistido em volumes nomeados.
+
+services:
+  api:
+    build:
+      context: ./backend/HangfireStudy.Api
+      dockerfile: Dockerfile
+    container_name: hangfire-study-api
+    ports:
+      - "5080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__AppDbPath: /data/app.db
+      Database__HangfireDbPath: /data/hangfire.db
+      Storage__LocalPath: /data/storage
+      # TROQUE esta chave em produção. Precisa ter 32+ caracteres.
+      Jwt__Key: ${JWT_KEY:-DEV_ONLY_super_secret_key_change_me_pls_32chars_min!!}
+      Cors__Origins__0: http://localhost:5173
+    volumes:
+      - api-data:/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend/web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:5080
+    container_name: hangfire-study-web
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  api-data:

@@ -1,0 +1,29 @@
+# Build outputs
+**/bin/
+**/obj/
+**/dist/
+**/node_modules/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# SQLite + storage local
+**/*.db
+**/*.db-journal
+**/*.db-shm
+**/*.db-wal
+**/storage/
+
+# Env
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
